@@ -46,7 +46,9 @@
   .s3 { color: #b6a0ff; }
   .bar span.path { margin-left: 8px; }
 
-  .hero { text-align: center; padding: 34px 20px 30px; }
+  .hero { text-align: center; padding: 78px 20px 30px; }
+  .pfp { position: relative; width: 120px; margin: 0 auto 18px; }
+  .pfp .avatar, .pfp .fallback { margin: 0 auto; }
   .avatar, .fallback {
     width: 120px; height: 120px; border-radius: 50%; border: 2px solid var(--purple);
     box-shadow: 0 0 25px rgba(var(--rgb), 0.6); margin: 0 auto 18px;
@@ -78,7 +80,7 @@
   .card p { margin: 0 0 10px; font-size: 14px; color: #b9b3d0; line-height: 1.5; }
   .tag { display: inline-block; font-size: 12px; padding: 3px 9px; margin: 0 5px 4px 0; border-radius: 20px; background: rgba(var(--rgb), 0.18); color: var(--tag); }
 
-  .stack { display: block; position: relative; width: 210px; height: 270px; margin: 8px auto 0; padding: 0; border: 0; background: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .stack { display: block; position: relative; width: 210px; height: 270px; margin: 112px auto 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .pc {
     position: absolute; inset: 0; border-radius: 16px; overflow: hidden;
     border: 1px solid rgba(var(--rgb), 0.5);
@@ -90,6 +92,14 @@
   .pc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .pc.fly { transform: translateX(130%) rotate(18deg) !important; opacity: 0; }
   .hint2 { text-align: center; font-size: 13px; color: #8d85ad; margin: 14px 0 0; }
+  .bub {
+    position: absolute; left: 50%; bottom: calc(100% + 14px); z-index: 5; width: max-content; max-width: 240px;
+    padding: 9px 14px; border-radius: 16px; background: #fff; color: #1b1033; font-size: 14px; line-height: 1.35; text-align: center;
+    opacity: 0; transform: translateX(-50%) scale(0.3); transform-origin: 50% 100%; pointer-events: none;
+  }
+  .bub::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -7px; border: 7px solid transparent; border-top-color: #fff; }
+  .bub.on { animation: popIn 0.45s cubic-bezier(.3, 1.5, .5, 1) forwards; }
+  @keyframes popIn { to { opacity: 1; transform: translateX(-50%) scale(1); } }
 
   .link {
     display: block; text-align: center; text-decoration: none; color: #fff; padding: 14px;
@@ -122,9 +132,11 @@
   }
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
-  .curBadge { display: none; position: fixed; top: 14px; right: 14px; z-index: 60; align-items: center; gap: 8px; pointer-events: none; }
-  .curMsg { padding: 5px 11px; border-radius: 999px; font-size: 12px; color: #fff; background: rgba(18, 16, 30, 0.85); border: 1px solid rgba(var(--rgb), 0.5); backdrop-filter: blur(6px); }
+  .curBadge { display: none; position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 60; align-items: center; gap: 8px; pointer-events: none; transform: translateZ(0); will-change: transform; }
+  .curMsg { opacity: 0; transition: opacity 0.6s; padding: 5px 11px; border-radius: 999px; font-size: 12px; color: #fff; background: rgba(18, 16, 30, 0.85); border: 1px solid rgba(var(--rgb), 0.5); backdrop-filter: blur(6px); }
   .curDot { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 400 24px/1 "Noto Sans Kannada", "Nirmala UI", "Tunga", sans-serif; color: var(--tag); background: rgba(18, 16, 30, 0.85); border: 1.5px solid var(--purple); text-shadow: 0 0 8px var(--purple); animation: dotGlow 2.4s ease-in-out infinite; }
+  .curMsg.show { opacity: 1; }
+  .curDot { pointer-events: auto; }
   #curG { display: block; }
   @keyframes dotGlow { 0%, 100% { box-shadow: 0 0 10px rgba(var(--rgb), 0.5); } 50% { box-shadow: 0 0 24px rgba(var(--rgb), 0.95); } }
 
@@ -177,45 +189,38 @@
     <div class="bar">
       <button class="sym s1" id="bShoot" data-tip="shooting star" aria-label="Shooting star"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><circle cx="8.6" cy="12" r="1.9" fill="#14101f" stroke="none"/><circle cx="15.4" cy="12" r="1.9" fill="#14101f" stroke="none"/></svg></button>
       <button class="sym s2" id="bTheme" data-tip="change theme" aria-label="Change theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5" fill="currentColor"/></svg></button>
-      <button class="sym s3" id="bSurprise" data-tip="read my words aloud" aria-label="Read my words aloud"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6.6"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/></svg></button>
+      <button class="sym s3" id="bSurprise" data-tip="say hi" aria-label="Say hi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6.6"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/></svg></button>
       <span class="path">~/yuci/comfortzone</span>
     </div>
     <div class="hero">
-      <img class="avatar" src="95f0cbb3ac59f669fa1d345c83e753ef.jpg" alt=""
-           onerror="this.style.display='none';document.getElementById('fb').style.display='flex'">
-      <div class="fallback" id="fb">Y</div>
+      <div class="pfp" id="pfp">
+        <img class="avatar" src="IMG-20261126-WA0051.jpg" alt=""
+             onerror="this.style.display='none';document.getElementById('fb').style.display='flex'">
+        <div class="fallback" id="fb">Y</div>
+        <div class="bub" id="pfpBub">I'm Somaya. You can call me Soso!</div>
+      </div>
       <h1>Yuci</h1>
       <p class="typing"><span id="type"></span><span class="cursor">ᛝ</span></p>
     </div>
   </div>
 
-  <h2 class="reveal">PROJECTS</h2>
+  <h2 class="reveal">About me</h2>
 
   <div class="card reveal">
-    <h3>Catch the Star</h3>
-    <p>A fast tap game. Catch as many stars as you can in 20 seconds.</p>
-    <span class="tag">HTML</span><span class="tag">JavaScript</span>
-  </div>
-  <div class="card reveal">
-    <h3>Number Guesser</h3>
-    <p>Guess the secret number with hints: too high or too low.</p>
-    <span class="tag">Python</span>
-  </div>
-  <div class="card reveal">
-    <h3>This Website</h3>
-    <p>My own page with a moving star sky, built while learning.</p>
-    <span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span>
+    <h3>Somaya (Soso)</h3>
+    <p>I'm Somaya, but you can call me Soso. I'm learning to code and building cute stuff.</p>
   </div>
 
-  <h2 class="reveal">PHOTOS</h2>
+  <h2 class="reveal">Yuci likes</h2>
   <button class="stack reveal" id="stack" aria-label="Photo album. Tap for the next photo.">
-    <div class="pc"><span>photo 1</span><img src="photo1.jpg" alt="" onerror="this.style.display='none'"></div>
-    <div class="pc"><span>photo 2</span><img src="photo2.jpg" alt="" onerror="this.style.display='none'"></div>
-    <div class="pc"><span>photo 3</span><img src="photo3.jpg" alt="" onerror="this.style.display='none'"></div>
+    <div class="bub" id="stackBub"></div>
+    <div class="pc" data-msg="Yuci likes hugging the people they love."><span>photo 1</span><img src="fadf6a188886a90a6212781aad26124e.jpg" alt="" onerror="this.style.display='none'"></div>
+    <div class="pc" data-msg="They also like plushies! Buy them one."><span>photo 2</span><img src="IMG_20261208_183348_276.jpg" alt="" onerror="this.style.display='none'"></div>
+    <div class="pc" data-msg="Yuci also likes going out with the friends they love. Go out with them!"><span>photo 3</span><img src="20260607_145946.jpg" alt="" onerror="this.style.display='none'"></div>
   </button>
   <p class="hint2 reveal">tap the photo to flip ᛝ</p>
 
-  <h2 class="reveal">FIND ME ONLINE</h2>
+  <h2 class="reveal">Find Yuci online</h2>
   <a class="link reveal" href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a>
   <a class="link reveal" href="https://www.tiktok.com/" target="_blank" rel="noopener">TikTok</a>
   <a class="link reveal" href="https://www.roblox.com/" target="_blank" rel="noopener">Roblox</a>
@@ -311,7 +316,7 @@
     }).catch(function () { pop("couldn't send, try again"); });
   });
 
-  // ----- ⨷ reads the 4 phrases under my name in a Japanese girl voice -----
+  // ----- ⨷ says hi in a Japanese girl voice -----
   function jaVoice() {
     var v = speechSynthesis.getVoices().filter(function (x) { return /^ja/i.test(x.lang); });
     var f = v.filter(function (x) { return /kyoko|haruka|nanami|ayumi|mizuki|female|google/i.test(x.name); });
@@ -321,12 +326,10 @@
     if (!window.speechSynthesis) { pop("this browser can't talk"); return; }
     speechSynthesis.cancel();
     var v = jaVoice();
-    ["welcome", "woah, hey there", "building cute stuff", "ふふっ"].forEach(function (line) {
-      var u = new SpeechSynthesisUtterance(line);
-      u.lang = "ja-JP"; u.pitch = 1.6; u.rate = 1.02;
-      if (v) u.voice = v;
-      speechSynthesis.speak(u);
-    });
+    var u = new SpeechSynthesisUtterance("Woah! Hey there, I'm Soso, and I'm building cute stuff.");
+    u.lang = "ja-JP"; u.pitch = 1.6; u.rate = 1.02;
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
     pop("♪");
   });
 
@@ -346,7 +349,7 @@
     var top = order[0];
     top.classList.add("fly");
     setTimeout(function () {
-      order.push(order.shift()); top.classList.remove("fly"); layout(); busy = false;
+      order.push(order.shift()); top.classList.remove("fly"); layout(); busy = false; popBubble();
     }, 260);
   });
 
@@ -365,6 +368,7 @@
     introState = 1;
     intro.classList.add("gone");
     document.body.style.overflow = "";
+    introTimers.push(setTimeout(function () { popPfp(); if (!hasMouse) showCurMsg(); }, 800));
     introTimers.push(setTimeout(function () { cancelAnimationFrame(warpRaf); }, 1100));
   }
   function runWarp() {
@@ -427,7 +431,7 @@
     rb.addEventListener("click", function () { window.scrollTo(0, 0); startIntro(mode); });
     document.querySelector("footer").appendChild(rb);
   }
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { intro.classList.add("gone"); introState = 1; }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { intro.classList.add("gone"); introState = 1; popPfp(); if (!hasMouse) showCurMsg(); }
   else startIntro(mode);
   if (!hasMouse) document.getElementById("curBadge").style.display = "flex";
 
@@ -446,6 +450,27 @@
   centerGlyph();
   if (document.fonts && document.fonts.load) document.fonts.load('24px "Noto Sans Kannada"', "಄").then(centerGlyph, function () {});
   window.addEventListener("load", centerGlyph);
+
+  // ----- bubbles and the special cursor message -----
+  var curT;
+  function popPfp() {
+    var b = document.getElementById("pfpBub");
+    b.classList.remove("on"); void b.offsetWidth; b.classList.add("on");
+  }
+  function showCurMsg() {
+    var m = document.querySelector(".curMsg");
+    m.classList.add("show");
+    clearTimeout(curT);
+    curT = setTimeout(function () { m.classList.remove("show"); }, 1500);
+  }
+  function popBubble() {
+    var b = document.getElementById("stackBub");
+    b.textContent = order[0].dataset.msg;
+    b.classList.remove("on"); void b.offsetWidth; b.classList.add("on");
+  }
+  document.getElementById("pfp").addEventListener("click", popPfp);
+  document.querySelector(".curDot").addEventListener("click", showCurMsg);
+  new IntersectionObserver(function (en) { if (en[0].isIntersecting) popBubble(); }, { threshold: 0.5 }).observe(document.getElementById("stack"));
 
   // ----- reveal on scroll -----
   var io = new IntersectionObserver(function (entries) {
@@ -510,5 +535,3 @@
 </script>
 </body>
 </html>
-
-    
